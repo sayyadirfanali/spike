@@ -1,7 +1,8 @@
 import Spike.Runtime
+import Spike.Output
 
 namespace Spike
-open Lean
+open Lean Maize Maize.DMN
 
 /-! # Tests. Each `#eval` prints its result during `lake build`. -/
 
@@ -32,6 +33,10 @@ def testReply (s : String) : String :=
 #eval testReply r#"{"cabin": "main", "weight": 50.001, "size": 40}"#    -- answer: $130
 #eval testReply r#"{"cabin": "main", "weight": 62.5, "size": 62.01}"#   -- answer: $230
 #eval testReply r#"{"cabin": "main", "weight": -5, "size": 40}"#        -- retry: [weight: …]
+
+/-! ## The decision table -/
+
+#eval (findUniqueConflict feeTable).isNone   -- true: no two rows overlap
 
 /-! ## Runtime proofs -/
 

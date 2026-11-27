@@ -1,4 +1,5 @@
 import Spike.Runtime
+import Spike.Output
 
 /-- `spike prove W X Y` runs the runtime prover. Anything else is a point query. -/
 unsafe def main (args : List String) : IO Unit := do

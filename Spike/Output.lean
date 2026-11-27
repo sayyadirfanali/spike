@@ -1,23 +1,10 @@
 import Spike.Reply
+import Spike.Show
 
 namespace Spike
 open Lean
 
 /-! # Output: `PointReply` → JSON, and the point-query binary -/
-
-/-- 5050 → "50.5", 6000 → "60", 5001 → "50.01". -/
-def showHundredths (n : Nat) : String :=
-  let i := n / 100
-  let f := n % 100
-  if f == 0 then s!"{i}"
-  else if f % 10 == 0 then s!"{i}.{f / 10}"
-  else if f < 10 then s!"{i}.0{f}"
-  else s!"{i}.{f}"
-
-def Cabin.label : Cabin → String
-  | .main     => "Main cabin"
-  | .business => "Business"
-  | .first    => "First"
 
 def PointReply.render : PointReply → Json
   | .answer b fee _ =>

@@ -1,12 +1,13 @@
 import Lean
 import Spike.Bounds
-import Spike.Output
+import Spike.Show
 
 namespace Spike
 open Lean
 
 /-! # Runtime: an experimental runtime prover for `feeBound`
 
+This file does not import Maize or Mathlib, so the binary can load a small environment.
 Nothing in this file is trusted, except `kernelCheck`. The search and the tactic
 only propose terms; the kernel accepts or rejects them, and the axiom check
 rejects proofs that cheat. -/
@@ -119,6 +120,8 @@ def testSorry : TermElabM String := do
   match r with
   | .ok _    => return "ACCEPTED: this would be a bug"
   | .error e => return s!"rejected, as expected: {e}"
+
+/-! ## Running the prover from a binary -/
 
 /-- Load an environment with the rules and `feeBound`, then run `answerFeeBound`.
 `unsafe`, because `enableInitializersExecution` runs the setup code of loaded modules.
