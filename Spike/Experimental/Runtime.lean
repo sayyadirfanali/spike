@@ -1,5 +1,5 @@
 import Lean
-import Spike.Bounds
+import Spike.Experimental.Bounds
 import Spike.Show
 
 namespace Spike
@@ -125,12 +125,12 @@ def testSorry : TermElabM String := do
 
 /-- Load an environment with the rules and `feeBound`, then run `answerFeeBound`.
 `unsafe`, because `enableInitializersExecution` runs the setup code of loaded modules.
-The environment only needs `Spike.Bounds`: the prover's terms refer to nothing else. -/
+The environment only needs `Spike.Experimental.Bounds`: the prover's terms refer to nothing else. -/
 unsafe def proveIO (W X Y : Nat) : IO String := do
   enableInitializersExecution
   let sysroot ← findSysroot
   initSearchPath sysroot
-  let env ← importModules #[{ module := `Spike.Bounds }] {} (trustLevel := 1024) (loadExts := true)
+  let env ← importModules #[{ module := `Spike.Experimental.Bounds }] {} (trustLevel := 1024) (loadExts := true)
   let ctx : Core.Context :=
     { fileName := "<spike>", fileMap := default, maxHeartbeats := 200000 * 1000 }
   let st : Core.State := { env }

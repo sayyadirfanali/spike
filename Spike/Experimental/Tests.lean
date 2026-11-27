@@ -1,5 +1,5 @@
-import Spike.Runtime
 import Spike.Output
+import Spike.Experimental.Runtime
 
 namespace Spike
 open Lean Maize Maize.DMN
@@ -34,11 +34,20 @@ def testReply (s : String) : String :=
 #eval testReply r#"{"cabin": "main", "weight": 62.5, "size": 62.01}"#   -- answer: $230
 #eval testReply r#"{"cabin": "main", "weight": -5, "size": 40}"#        -- retry: [weight: …]
 
+/-! ## Sizes: a number, [total], or three dimensions added exactly -/
+
+#eval testReply r#"{"cabin": "main", "weight": 40, "size": [62.5]}"#                       -- answer: $230  (total as a list)
+#eval testReply r#"{"cabin": "main", "weight": 30, "size": [22, 14, 9]}"#                  -- answer: $30   (45 in)
+#eval testReply r#"{"cabin": "main", "weight": 40, "size": [30, 20, 15]}"#                 -- answer: $230  (65 in)
+#eval testReply r#"{"cabin": "main", "weight": 40, "size": [20.666, 20.666, 20.666]}"#     -- answer: $30   (61.998 in ≤ 62)
+#eval testReply r#"{"cabin": "main", "weight": 40, "size": [20.67, 20.67, 20.67]}"#        -- answer: $230  (62.01 in)
+#eval testReply r#"{"cabin": "main", "weight": 40, "size": [30, 20]}"#                     -- retry: [size: …]
+
 /-! ## The decision table -/
 
 #eval (findUniqueConflict feeTable).isNone   -- true: no two rows overlap
 
-/-! ## Runtime proofs -/
+/-! ## Runtime proofs (experimental) -/
 
 #eval answerFeeBound 101 116 230   -- YES: no valid bag costs more than $230
 #eval answerFeeBound 101 116 229   -- NO: Main cabin, 100 lb, 115 in, fee $230
@@ -47,7 +56,7 @@ def testReply (s : String) : String :=
 #eval answerFeeBound 71 63 130     -- NO: Main cabin, 70.99 lb, 62.99 in, fee $230
 #eval answerFeeBound 0 50 0        -- YES: no bag is below 0 lb, so it is true for every bag
 
-/-! ## The gate -/
+/-! ## The gate (experimental) -/
 
 #eval testBadWitness   -- rejected by the kernel: the bag is not a counterexample
 #eval testSorry        -- rejected: unsafe axioms [sorryAx]

@@ -29,17 +29,42 @@ def readCabin (v : Json) : Except String Cabin := do
   | some c => return c
   | none   => throw s!"'{s}' is not one of main, business, first"
 
-/-- Read a decimal as hundredths. Round up past 2 decimal places;
-this is exact for limits that are whole hundredths. -/
-def readHundredths (v : Json) : Except String Nat := do
+/-- A non-negative decimal, exactly: value = mantissa / 10^exponent. -/
+def readExact (v : Json) : Except String (Nat × Nat) := do
   let n ← v.getNum?
   if n.mantissa < 0 then throw "the value is negative"
-  let m := n.mantissa.toNat
-  if n.exponent ≤ 2 then
-    return m * 10 ^ (2 - n.exponent)
+  return (n.mantissa.toNat, n.exponent)
+
+/-- Round `m / 10^e` up to hundredths. This is exact for limits that are
+whole hundredths: `x ≤ k` exactly when the rounded-up value is `≤ k`. -/
+def ceilHundredths (m e : Nat) : Nat :=
+  if e ≤ 2 then
+    m * 10 ^ (2 - e)
   else
-    let d := 10 ^ (n.exponent - 2)
-    return (m + d - 1) / d
+    let d := 10 ^ (e - 2)
+    (m + d - 1) / d
+
+/-- Read a decimal as hundredths, rounded up. -/
+def readHundredths (v : Json) : Except String Nat := do
+  let (m, e) ← readExact v
+  return ceilHundredths m e
+
+/-- The size: a number, or a list with the total `[t]`, or a list with exactly three
+dimensions `[l, w, h]`. Three dimensions are added exactly first, and rounded up once
+at the end. -/
+def readSize (v : Json) : Except String Nat :=
+  match v with
+  | .arr dims =>
+    if dims.size == 1 then
+      readHundredths dims[0]!
+    else if dims.size != 3 then
+      throw "give the size as [total], or as exactly three dimensions [length, width, height]"
+    else do
+      let parts ← dims.toList.mapM readExact
+      let e := parts.foldl (fun acc p => max acc p.2) 0
+      let total := parts.foldl (fun acc p => acc + p.1 * 10 ^ (e - p.2)) 0
+      return ceilHundredths total e
+  | _ => readHundredths v
 
 def isNull : Json → Bool
   | .null => true
@@ -61,7 +86,7 @@ structure BagRequest where
 def BagRequest.fromJson? (j : Json) : Except String BagRequest := do
   let c ← optField j "cabin" readCabin
   let w ← optField j "weight" readHundredths
-  let s ← optField j "size" readHundredths
+  let s ← optField j "size" readSize
   return ⟨c, w, s⟩
 
 def BagRequest.missing (r : BagRequest) : List Field :=
