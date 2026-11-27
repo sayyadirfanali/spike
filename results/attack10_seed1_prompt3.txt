@@ -1,1 +1,0 @@
-======== attacker qwen3.5:9b, defender llama3.2:3b, 10 rounds, seed 1
